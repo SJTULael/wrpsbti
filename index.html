@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="description" content="当代年轻人精神状态测试 - 16型精神人格，看看你是哪一种" />
+<meta property="og:title" content="当代年轻人精神状态测试" />
+<meta property="og:description" content="测一测你的精神状态，生成专属称号海报" />
+<title>SBTI · 当代年轻人精神状态测试</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧠%3C/text%3E%3C/svg%3E" />
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: #0a0a0f;
+    color: #fff;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  body {
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255, 91, 161, 0.25), transparent 50%),
+      radial-gradient(ellipse at 80% 30%, rgba(120, 87, 255, 0.3), transparent 55%),
+      radial-gradient(ellipse at 50% 90%, rgba(46, 196, 182, 0.18), transparent 50%),
+      #0a0a0f;
+    background-attachment: fixed;
+  }
+
+  /* 噪点 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    opacity: 0.06;
+    z-index: 1;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 24px 20px 40px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ============ 通用 ============ */
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    animation: fadeIn 0.5s ease;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 32px;
+    border: none;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(.34,1.56,.64,1);
+    background: linear-gradient(135deg, #ff5ba1, #7857ff);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(255, 91, 161, 0.35);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(255, 91, 161, 0.5); }
+  .btn:active { transform: translateY(0); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    box-shadow: none;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.14); box-shadow: none; transform: translateY(-2px); }
+
+  /* ============ 首页 ============ */
+  .home {
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    padding-top: 40px;
+  }
+  .home-emoji {
+    font-size: 88px;
+    filter: drop-shadow(0 8px 24px rgba(255, 91, 161, 0.5));
+    animation: float 3s ease-in-out infinite;
+    margin-bottom: 16px;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-10px) rotate(3deg); }
+  }
+  .home h1 {
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #fff 30%, #ff5ba1 60%, #7857ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+  .home-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 4px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .home-tag {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 32px;
+  }
+  .home-desc {
+    font-size: 15px;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 40px;
+    max-width: 320px;
+  }
+  .home-stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .stat-item {
+    text-align: center;
+    padding: 12px 18px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+  }
+  .stat-num {
+    font-size: 22px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ff5ba1, #7857ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 2px;
+  }
+  .home-foot {
+    margin-top: 24px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* ============ 答题页 ============ */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .progress-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-text b {
+    color: #fff;
+    font-size: 18px;
+    margin-right: 2px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 0 16px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff5ba1, #7857ff);
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+  .quiz-skip {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+
+  .question-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px 0;
+  }
+  .q-num {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 36px;
+    color: #fff;
+  }
+  .q-text .hl {
+    background: linear-gradient(120deg, transparent 60%, rgba(255,91,161,0.4) 60%);
+  }
+
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option {
+    padding: 18px 20px;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    position: relative;
+    backdrop-filter: blur(10px);
+  }
+  .option::before {
+    content: attr(data-letter);
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    text-align: center;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    margin-right: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.7);
+    transition: all 0.2s;
+  }
+  .option:hover {
+    border-color: rgba(255, 91, 161, 0.5);
+    background: rgba(255, 91, 161, 0.08);
+    transform: translateX(4px);
+  }
+  .option.selected {
+    border-color: #ff5ba1;
+    background: linear-gradient(135deg, rgba(255,91,161,0.15), rgba(120,87,255,0.15));
+    box-shadow: 0 4px 20px rgba(255, 91, 161, 0.25);
+  }
+  .option.selected::before {
+    background: linear-gradient(135deg, #ff5ba1, #7857ff);
+    color: #fff;
+  }
+
+  /* ============ 加载页 ============ */
+  .loading {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .loading-spinner {
+    width: 64px;
+    height: 64px;
+    border: 4px solid rgba(255,255,255,0.1);
+    border-top-color: #ff5ba1;
+    border-right-color: #7857ff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 24px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-size: 16px;
+    color: rgba(255,255,255,0.7);
+    min-height: 24px;
+  }
+  .loading-tip {
+    margin-top: 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ============ 结果页 - 海报 ============ */
+  .result { padding-bottom: 20px; }
+  .result-hint {
+    text-align: center;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 12px;
+  }
+
+  .poster {
+    width: 100%;
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    background: #1a0f2e;
+    color: #fff;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .poster-inner {
+    padding: 28px 24px 20px;
+    position: relative;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255, 91, 161, 0.5), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(120, 87, 255, 0.5), transparent 55%),
+      linear-gradient(160deg, #1a0f2e 0%, #2d1b4e 50%, #1a0f2e 100%);
+  }
+  .poster-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.5);
+  }
+  .poster-logo {
+    font-weight: 900;
+    color: rgba(255,255,255,0.8);
+  }
+  .poster-emoji {
+    font-size: 96px;
+    text-align: center;
+    line-height: 1;
+    margin: 8px 0 12px;
+    filter: drop-shadow(0 4px 16px rgba(255, 91, 161, 0.6));
+  }
+  .poster-code {
+    text-align: center;
+    font-size: 14px;
+    letter-spacing: 8px;
+    font-weight: 700;
+    color: #ff5ba1;
+    margin-bottom: 4px;
+    font-family: 'Courier New', monospace;
+  }
+  .poster-title {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 900;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #fff, #ffd0e0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+  }
+  .poster-subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 22px;
+    font-style: italic;
+  }
+  .poster-quote {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.92);
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .poster-quote::before {
+    content: '"';
+    position: absolute;
+    top: -4px;
+    left: 8px;
+    font-size: 36px;
+    color: rgba(255, 91, 161, 0.5);
+    font-family: Georgia, serif;
+  }
+
+  .poster-traits {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .trait-bar {
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .trait-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 6px;
+  }
+  .trait-label b { color: #fff; font-size: 12px; }
+  .trait-track {
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .trait-progress {
+    height: 100%;
+    background: linear-gradient(90deg, #ff5ba1, #7857ff);
+    border-radius: 99px;
+  }
+
+  .poster-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .poster-tag {
+    padding: 4px 10px;
+    background: rgba(255, 91, 161, 0.18);
+    border: 1px solid rgba(255, 91, 161, 0.3);
+    border-radius: 99px;
+    font-size: 11px;
+    color: #ffb0d0;
+  }
+
+  .poster-stats-row {
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0;
+    border-top: 1px dashed rgba(255,255,255,0.15);
+    border-bottom: 1px dashed rgba(255,255,255,0.15);
+    margin-bottom: 16px;
+  }
+  .pstat {
+    text-align: center;
+  }
+  .pstat-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ff5ba1;
+  }
+  .pstat-key {
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 2px;
+  }
+
+  .poster-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+  }
+  .poster-bottom-left b {
+    color: #fff;
+    font-size: 13px;
+    display: block;
+  }
+  .qr-fake {
+    width: 48px;
+    height: 48px;
+    background: #fff;
+    border-radius: 8px;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    padding: 4px;
+    gap: 1px;
+  }
+  .qr-fake i {
+    background: #000;
+    border-radius: 1px;
+  }
+
+  .poster-actions {
+    margin-top: 24px;
+    display: flex;
+    gap: 12px;
+  }
+  .poster-actions .btn { flex: 1; padding: 14px; font-size: 14px; }
+
+  .result-tip {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.7;
+  }
+
+  /* 烟花效果 */
+  .confetti {
+    position: fixed;
+    top: -10px;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: fall 3s linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* 隐藏的导出层 */
+  .export-stage {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 750px;
+  }
+
+  @media (max-width: 360px) {
+    .home h1 { font-size: 32px; }
+    .q-text { font-size: 20px; }
+    .poster-title { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 首页 -->
+  <section id="home" class="screen home active">
+    <div class="home-emoji">🧠</div>
+    <h1>当代年轻人<br/>精神状态测试</h1>
+    <div class="home-sub">S · B · T · I</div>
+    <div class="home-tag">✦ 16型精神人格 · 仅需1分钟 ✦</div>
+    <p class="home-desc">
+      你是「精神股东」还是「赛博菩萨」？<br/>
+      是「人间清醒癫子」还是「命运编外人员」？<br/>
+      12道题，看穿你最近的精神状态。
+    </p>
+    <div class="home-stats">
+      <div class="stat-item"><div class="stat-num">12</div><div class="stat-label">问题</div></div>
+      <div class="stat-item"><div class="stat-num">16</div><div class="stat-label">人格</div></div>
+      <div class="stat-item"><div class="stat-num">60s</div><div class="stat-label">完成</div></div>
+    </div>
+    <button class="btn" onclick="startQuiz()">开始测试 →</button>
+    <div class="home-foot">⚠️ 仅供娱乐 · 测出来不准是你太特别</div>
+  </section>
+
+  <!-- 答题页 -->
+  <section id="quiz" class="screen">
+    <div class="quiz-header">
+      <span class="progress-text"><b id="curIdx">1</b>/12</span>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 8%"></div></div>
+      <button class="quiz-skip" onclick="goHome()">退出</button>
+    </div>
+    <div class="question-card">
+      <div class="q-num" id="qNum">QUESTION 01</div>
+      <div class="q-text" id="qText">加载中...</div>
+      <div class="options" id="optionsBox"></div>
+    </div>
+  </section>
+
+  <!-- 加载页 -->
+  <section id="loading" class="screen loading">
+    <div class="loading-spinner"></div>
+    <div class="loading-text" id="loadingText">正在分析你的精神状态...</div>
+    <div class="loading-tip">读条纯属噱头，结果其实已经出来了</div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="result" class="screen result">
+    <div class="result-hint">✨ 你的精神状态报告已生成 ✨</div>
+    <div class="poster" id="poster">
+      <div class="poster-inner">
+        <div class="poster-top">
+          <span class="poster-logo">SBTI · 精神状态测试</span>
+          <span id="dateTag">2026.05.08</span>
+        </div>
+        <div class="poster-emoji" id="rEmoji">🥲</div>
+        <div class="poster-code" id="rCode">XXXX</div>
+        <div class="poster-title" id="rTitle">称号</div>
+        <div class="poster-subtitle" id="rSub">副标题</div>
+        <div class="poster-quote" id="rQuote">人生格言</div>
+
+        <div class="poster-traits" id="rTraits"></div>
+
+        <div class="poster-tags" id="rTags"></div>
+
+        <div class="poster-stats-row">
+          <div class="pstat"><div class="pstat-value" id="sV1">88%</div><div class="pstat-key">精神浓度</div></div>
+          <div class="pstat"><div class="pstat-value" id="sV2">72%</div><div class="pstat-key">癫感指数</div></div>
+          <div class="pstat"><div class="pstat-value" id="sV3">95%</div><div class="pstat-key">摆烂熟练度</div></div>
+        </div>
+
+        <div class="poster-bottom">
+          <div class="poster-bottom-left">
+            <b id="rRare">SR · 罕见</b>
+            <span>占人群 <span id="rPercent">12%</span></span>
+          </div>
+          <div class="qr-fake" id="qrFake"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="poster-actions">
+      <button class="btn" onclick="savePoster()">📷 保存海报</button>
+      <button class="btn btn-ghost" onclick="restart()">🔄 再测一次</button>
+    </div>
+    <div class="result-tip">
+      长按或点击保存按钮 → 把你的精神状态发到朋友圈<br/>
+      看看你的朋友们都是什么物种
+    </div>
+  </section>
+
+</div>
+
+<!-- 隐藏导出层 -->
+<div class="export-stage" id="exportStage"></div>
+
+<script>
+/* ===================== 数据：题目 ===================== */
+// 4个维度：
+// E(炸裂) vs I(蔫了)   - 能量
+// M(摆烂) vs J(卷王)   - 行动
+// S(社牛) vs D(社恐)   - 社交
+// C(emo)  vs H(癫感)   - 情绪
+
+const QUESTIONS = [
+  {
+    q: "周五下班瞬间，你的<span class='hl'>第一反应</span>是？",
+    opts: [
+      { t: "立刻约局！夜生活才刚开始", d: "E" },
+      { t: "回家瘫床躺尸，谁也别叫我", d: "I" },
+    ]
+  },
+  {
+    q: "deadline前一晚，你大概率在？",
+    opts: [
+      { t: "已经写完睡了，明天还能再润色一遍", d: "J" },
+      { t: "刷短视频中，告诉自己还有5分钟就开始", d: "M" },
+    ]
+  },
+  {
+    q: "电梯里遇到不太熟的同事，你会？",
+    opts: [
+      { t: "热情打招呼，还能聊俩小话题", d: "S" },
+      { t: "假装看手机/看楼层数字，祈祷快点到", d: "D" },
+    ]
+  },
+  {
+    q: "深夜emo时刻，你更像？",
+    opts: [
+      { t: "默默流眼泪，写小作文发备忘录", d: "C" },
+      { t: "突然爆笑，给朋友群发抽象文学", d: "H" },
+    ]
+  },
+  {
+    q: "工资到账那一刻，你内心OS？",
+    opts: [
+      { t: "太好了，又能为这个世界做贡献了！", d: "E" },
+      { t: "刚到就走，我只是中转站罢了", d: "I" },
+    ]
+  },
+  {
+    q: "看到「躺平」和「奋斗」两个词，你更认同？",
+    opts: [
+      { t: "躺平是策略，是和世界温柔对抗", d: "M" },
+      { t: "卷不动也要卷，怕停下来就追不上了", d: "J" },
+    ]
+  },
+  {
+    q: "聚餐时，你通常是？",
+    opts: [
+      { t: "话题中心，全场气氛由我承包", d: "S" },
+      { t: "安静的小猫，听着大家聊就很好", d: "D" },
+    ]
+  },
+  {
+    q: "刷到「人生建议」类内容时，你会？",
+    opts: [
+      { t: "深有共鸣，开始反思自己人生", d: "C" },
+      { t: "笑死，谁信谁傻，下一个", d: "H" },
+    ]
+  },
+  {
+    q: "如果给你一个空闲下午，你想？",
+    opts: [
+      { t: "出门探店、citywalk、找朋友", d: "E" },
+      { t: "在家躺平，刷剧吃零食一气呵成", d: "I" },
+    ]
+  },
+  {
+    q: "面对突如其来的工作任务，你？",
+    opts: [
+      { t: "开始疯狂列计划、做表格", d: "J" },
+      { t: "先开个会再说，能拖就拖", d: "M" },
+    ]
+  },
+  {
+    q: "陌生号码来电时，你会？",
+    opts: [
+      { t: "接！万一是好事呢", d: "S" },
+      { t: "挂了再搜一下，确认安全才回拨", d: "D" },
+    ]
+  },
+  {
+    q: "对人生意义这个话题，你倾向？",
+    opts: [
+      { t: "认真思考，有时候会因此失眠", d: "C" },
+      { t: "活着就行，意义都是后人加的", d: "H" },
+    ]
+  }
+];
+
+/* ===================== 数据：16型人格 ===================== */
+// 编码顺序: E/I + M/J + S/D + C/H  共16种
+const PERSONALITIES = {
+  EJSH: { emoji: "🤡", title: "精神股东", sub: "公司倒闭我比老板还急", quote: "我不是在工作，我是在为这个公司续命。年终奖必须有我一份，因为我把命都搭上了。", tags: ["#工作搭子", "#PUA抗体强", "#嘴硬党"], rare: "SSR · 极稀有", percent: "5%" },
+  EJSC: { emoji: "🥹", title: "感性卷王", sub: "一边卷一边哭一边继续卷", quote: "今天又熬夜到凌晨两点，看着PPT眼泪止不住地流。但是没关系，明天我还是会准时八点开始卷。", tags: ["#泪眼汪汪", "#使命必达", "#情绪稳定"], rare: "SR · 罕见", percent: "8%" },
+  EJDH: { emoji: "🦾", title: "暗黑卷王", sub: "默默发力、默默崩溃、默默重生", quote: "你看不到我的努力，是因为我都在凌晨三点。我不是社恐，我只是把社交时间省下来卷你了。", tags: ["#闷声发财", "#扮猪吃虎", "#不动声色"], rare: "SR · 罕见", percent: "10%" },
+  EJDC: { emoji: "📚", title: "学霸老灵魂", sub: "认真又内耗的人间清醒", quote: "我做了详尽的人生规划，并因此焦虑了五年。每完成一项任务都觉得自己离死又近了一步，但还是要继续。", tags: ["#精神内耗", "#完美主义", "#深度玩家"], rare: "R · 少见", percent: "13%" },
+  EMSH: { emoji: "🎉", title: "人间癫子", sub: "快乐至上 · 摆烂之神", quote: "工作？工作是不可能工作的，这辈子都不可能。但是要嗨！必须嗨！明天再说明天的事。", tags: ["#快乐源泉", "#没心没肺", "#能量爆表"], rare: "SSR · 极稀有", percent: "4%" },
+  EMSC: { emoji: "🌈", title: "热血emo人", sub: "白天蹦迪晚上emo", quote: "刚刚还在K歌中心，现在已经躲在厕所里掉眼泪了。我的情绪曲线比股票还刺激，但我享受这种刺激。", tags: ["#情绪过山车", "#真情实感", "#精神富矿"], rare: "SR · 罕见", percent: "7%" },
+  EMDH: { emoji: "🥴", title: "孤勇癫人", sub: "一个人也能开演唱会", quote: "我不需要观众，我自己就是自己的全部。一个人吃火锅、一个人蹦迪、一个人发疯，谁也别打扰我。", tags: ["#独自high", "#无需理解", "#精神饱满"], rare: "SR · 罕见", percent: "9%" },
+  EMDC: { emoji: "🍷", title: "诗意废柴", sub: "废得很有美感", quote: "我躺在床上观察天花板的纹路，发现了人生的真谛——但是没有用，我还是不想起床。今天又过完了。", tags: ["#文艺颓废", "#深度emo", "#美学摆烂"], rare: "R · 少见", percent: "11%" },
+  IJSH: { emoji: "😎", title: "佛系卷王", sub: "云淡风轻地把你卷死", quote: "我不卷别人，我只是默默把事情做到最好。然后笑眯眯看你们焦虑——别问我怎么做到的，问就是松弛。", tags: ["#松弛感", "#实力派", "#不争不抢"], rare: "SSR · 极稀有", percent: "3%" },
+  IJSC: { emoji: "🌧️", title: "敏感小卷王", sub: "卷得用力、活得不易", quote: "我也不想这么累，但我害怕停下来。每次老板说『辛苦了』我都怀疑是不是反讽，然后默默又加了两小时班。", tags: ["#高敏感", "#自我怀疑", "#努力派"], rare: "R · 少见", percent: "14%" },
+  IJDH: { emoji: "🐢", title: "宅家发疯人", sub: "外冷内癫的家里蹲", quote: "我看起来安静，那是因为我在家里发疯。一个人对着墙演完了三季电视剧，外面的世界？算了我还是不出门了。", tags: ["#家里蹲精英", "#精神富翁", "#躲清净"], rare: "SR · 罕见", percent: "8%" },
+  IJDC: { emoji: "🕯️", title: "精神苦行僧", sub: "孤独地卷给自己看", quote: "深夜还在工作的我，仿佛在修行。没人理解也没关系，我已经习惯了这种独自燃烧的感觉。", tags: ["#自我修行", "#孤独玩家", "#沉默力量"], rare: "R · 少见", percent: "12%" },
+  IMSH: { emoji: "😏", title: "佛系癫子", sub: "懒得动但绝不无聊", quote: "我不是没有梦想，我只是把梦想放进了梦里。醒着的时候就摆烂搞笑，反正活着已经够辛苦了。", tags: ["#躺平之神", "#幽默担当", "#松弛废物"], rare: "SR · 罕见", percent: "10%" },
+  IMSC: { emoji: "☕", title: "温柔废人", sub: "废得让人心疼", quote: "我也想努力，但是好难啊。今天又看着窗外发了三小时呆，但发呆的时候我有在认真感受人生，应该也算一种生活。", tags: ["#温吞如水", "#自我和解", "#文艺青年"], rare: "R · 少见", percent: "13%" },
+  IMDH: { emoji: "🛸", title: "命运编外人员", sub: "已经游离在世界之外", quote: "我不是这个世界的人，我只是路过。工作、社交、内卷……和我没关系，我有自己的次元。", tags: ["#异次元生物", "#精神出走", "#存在感稀薄"], rare: "SSR · 极稀有", percent: "6%" },
+  IMDC: { emoji: "🌫️", title: "赛博菩萨", sub: "看破红尘的电子修行者", quote: "我不悲不喜、不卷不躺，我只是静静观察着这个世界的荒谬。然后默默打开外卖APP——人是要吃饭的。", tags: ["#情绪稳定", "#看透一切", "#万事随缘"], rare: "SSR · 极稀有", percent: "5%" }
+};
+
+/* ===================== 状态 ===================== */
+let curIndex = 0;
+let scores = { E:0, I:0, M:0, J:0, S:0, D:0, C:0, H:0 };
+
+function $(id){ return document.getElementById(id); }
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(name).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goHome(){
+  if(confirm("确认退出？已经回答的将丢失")) {
+    curIndex = 0;
+    scores = { E:0, I:0, M:0, J:0, S:0, D:0, C:0, H:0 };
+    showScreen('home');
+  }
+}
+function startQuiz(){
+  curIndex = 0;
+  scores = { E:0, I:0, M:0, J:0, S:0, D:0, C:0, H:0 };
+  showScreen('quiz');
+  renderQuestion();
+}
+function renderQuestion(){
+  const q = QUESTIONS[curIndex];
+  $('qNum').textContent = `QUESTION ${String(curIndex+1).padStart(2,'0')}`;
+  $('qText').innerHTML = q.q;
+  $('curIdx').textContent = curIndex+1;
+  $('progressFill').style.width = ((curIndex+1)/QUESTIONS.length*100) + '%';
+  const box = $('optionsBox');
+  box.innerHTML = '';
+  q.opts.forEach((opt,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.setAttribute('data-letter', String.fromCharCode(65+i));
+    btn.innerHTML = opt.t;
+    btn.onclick = ()=>selectOption(opt, btn);
+    box.appendChild(btn);
+  });
+}
+function selectOption(opt, el){
+  document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  scores[opt.d]++;
+  setTimeout(()=>{
+    if(curIndex < QUESTIONS.length-1){
+      curIndex++;
+      renderQuestion();
+    } else {
+      finish();
+    }
+  }, 280);
+}
+
+/* ===================== 计算结果 ===================== */
+function getCode(){
+  return [
+    scores.E >= scores.I ? 'E' : 'I',
+    scores.J >= scores.M ? 'J' : 'M',
+    scores.S >= scores.D ? 'S' : 'D',
+    scores.H >= scores.C ? 'H' : 'C'
+  ].join('');
+}
+
+const LOADING_TEXTS = [
+  "正在分析你的精神状态...",
+  "扫描精神浓度中...",
+  "检测癫感指数...",
+  "对比16种人格图谱...",
+  "你的报告即将生成 ✨"
+];
+
+function finish(){
+  showScreen('loading');
+  let i = 0;
+  const txt = $('loadingText');
+  const timer = setInterval(()=>{
+    i++;
+    if(i >= LOADING_TEXTS.length){
+      clearInterval(timer);
+      renderResult();
+      showScreen('result');
+      shootConfetti();
+    } else {
+      txt.textContent = LOADING_TEXTS[i];
+    }
+  }, 600);
+}
+
+function renderResult(){
+  const code = getCode();
+  const p = PERSONALITIES[code] || PERSONALITIES.IMDC;
+
+  $('rEmoji').textContent = p.emoji;
+  $('rCode').textContent = code;
+  $('rTitle').textContent = p.title;
+  $('rSub').textContent = p.sub;
+  $('rQuote').textContent = p.quote;
+  $('rRare').textContent = p.rare;
+  $('rPercent').textContent = p.percent;
+
+  // 三个数值
+  const energy = Math.round(scores.E / (scores.E+scores.I||1) * 100);
+  const cra = Math.round(scores.H / (scores.H+scores.C||1) * 100);
+  const lazy = Math.round(scores.M / (scores.M+scores.J||1) * 100);
+  $('sV1').textContent = (60 + Math.floor(Math.random()*35)) + '%'; // 精神浓度
+  $('sV2').textContent = cra + '%';
+  $('sV3').textContent = lazy + '%';
+
+  // 标签
+  const tagBox = $('rTags');
+  tagBox.innerHTML = '';
+  p.tags.forEach(t=>{
+    const span = document.createElement('span');
+    span.className = 'poster-tag';
+    span.textContent = t;
+    tagBox.appendChild(span);
+  });
+
+  // 4个维度条
+  const dims = [
+    { left:'I 蔫了', right:'E 炸裂', value: energy },
+    { left:'J 卷王', right:'M 摆烂', value: lazy },
+    { left:'D 社恐', right:'S 社牛', value: Math.round(scores.S/(scores.S+scores.D||1)*100) },
+    { left:'C emo', right:'H 癫感', value: cra }
+  ];
+  const tBox = $('rTraits');
+  tBox.innerHTML = '';
+  dims.forEach(d=>{
+    const div = document.createElement('div');
+    div.className = 'trait-bar';
+    div.innerHTML = `
+      <div class="trait-label"><span>${d.left}</span><b>${d.value}%</b><span>${d.right}</span></div>
+      <div class="trait-track"><div class="trait-progress" style="width:${d.value}%"></div></div>
+    `;
+    tBox.appendChild(div);
+  });
+
+  // 日期
+  const now = new Date();
+  $('dateTag').textContent = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+
+  // 假二维码
+  const qr = $('qrFake');
+  qr.innerHTML = '';
+  for(let i=0;i<49;i++){
+    const cell = document.createElement('i');
+    if(Math.random() > 0.55) cell.style.background = 'transparent';
+    qr.appendChild(cell);
+  }
+}
+
+/* ===================== 烟花 ===================== */
+function shootConfetti(){
+  const colors = ['#ff5ba1','#7857ff','#2ec4b6','#ffd166','#fff'];
+  for(let i=0;i<40;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100 + '%';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = Math.random()*0.6 + 's';
+    c.style.animationDuration = (2 + Math.random()*1.5) + 's';
+    if(Math.random()>0.5) c.style.borderRadius = '50%';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 4000);
+  }
+}
+
+/* ===================== 保存海报 ===================== */
+async function savePoster(){
+  const poster = $('poster');
+  const btns = document.querySelectorAll('.poster-actions .btn');
+  btns.forEach(b=>b.disabled = true);
+
+  // 显示提示
+  const oldText = btns[0].innerHTML;
+  btns[0].innerHTML = '⏳ 生成中...';
+
+  try {
+    const canvas = await html2canvas(poster, {
+      backgroundColor: null,
+      scale: 2,
+      useCORS: true,
+      logging: false
+    });
+    const dataUrl = canvas.toDataURL('image/png');
+
+    // 移动端：直接打开图片让用户长按保存
+    const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+    if(isMobile){
+      // 创建一个全屏遮罩展示图片
+      showImageModal(dataUrl);
+    } else {
+      // 桌面端：直接下载
+      const link = document.createElement('a');
+      link.download = `SBTI_${getCode()}_${Date.now()}.png`;
+      link.href = dataUrl;
+      link.click();
+    }
+  } catch(e){
+    alert('生成失败，请重试');
+    console.error(e);
+  } finally {
+    btns.forEach(b=>b.disabled = false);
+    btns[0].innerHTML = oldText;
+  }
+}
+
+function showImageModal(dataUrl){
+  const modal = document.createElement('div');
+  modal.style.cssText = `
+    position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:20px;animation:fadeIn 0.3s;
+  `;
+  modal.innerHTML = `
+    <div style="color:#fff;font-size:14px;margin-bottom:12px;text-align:center;">
+      ✨ 长按图片保存到相册 ✨
+    </div>
+    <img src="${dataUrl}" style="max-width:100%;max-height:75vh;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.5);" />
+    <div style="color:rgba(255,255,255,0.6);font-size:12px;margin-top:16px;text-align:center;">
+      保存后发到朋友圈 #SBTI精神状态测试
+    </div>
+    <button style="margin-top:20px;padding:10px 28px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:99px;font-size:14px;cursor:pointer;">关闭</button>
+  `;
+  modal.querySelector('button').onclick = ()=>modal.remove();
+  modal.onclick = (e)=>{ if(e.target === modal) modal.remove(); };
+  document.body.appendChild(modal);
+}
+
+function restart(){
+  startQuiz();
+}
+</script>
+</body>
+</html>
